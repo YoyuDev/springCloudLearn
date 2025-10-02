@@ -1,0 +1,42 @@
+spring:
+  cloud:
+    gateway:
+      # 全局跨域
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowed-origin-patterns: '*'
+            allowed-methods: '*'
+            allowed-headers: '*'
+
+      # 默认过滤器
+      default-filters:
+        - AddResponseHeader=X-Response-Abc, 123
+      # 路由配置
+      routes:
+        - id: order-route
+          uri: lb://order-service
+          # 匹配规则 短写法
+          predicates:
+            - Path=/api/order/**
+          order: 1
+          # 过滤器 匹配的路径是 /api/order/xxx
+          filters:
+            - RewritePath=/api/?(?<segment>.*), /${segment}
+            - OnceToken=X-Response-Token, uuid
+        - id: product-route
+          uri: lb://product-service
+          # 匹配规则 长写法
+          predicates:
+            - name: Path
+              args:
+                # 路径匹配
+                patterns: /api/product/**
+                matchTrailingSlash: true
+          # 过滤器 实际应该请求的路径是 /api/product/xxx
+          filters:
+            - RewritePath=/api/?(?<segment>.*), /${segment}
+
+          # 排序
+          order: 2
+#            - Path=/product/**

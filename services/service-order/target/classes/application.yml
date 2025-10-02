@@ -1,0 +1,83 @@
+server:
+  port: 8000
+spring:
+  application:
+    name: order-service
+  cloud:
+    # sentinel
+    sentinel:
+      transport:
+        dashboard: localhost:8080
+        # sentinel 提前加载
+      eager: true
+      # 禁用上下线
+      web-context-unify: false
+    # nacos
+    nacos:
+        server-addr: 127.0.0.1:8848
+        config:
+          # 指定配置集的命名空间
+          namespace: ${spring.profiles.active:public}
+          # 禁用配置集的导入检查
+          import-check:
+            enabled: false
+
+
+  # 使用命名空间
+  profiles:
+    active: prod
+    # 引入配置
+    include: feign
+
+
+
+# FeignClient日志级别
+logging:
+  level:
+    bs.feign:  debug
+# Seata
+seata:
+  enabled: true
+  application-id: order-service         # 当前应用的唯一标识
+  tx-service-group: default_tx_group    # 事务分组名
+
+  service:
+    vgroup-mapping:
+      default_tx_group: default         # 映射 default_tx_group 到集群 default
+    grouplist:
+      default: 127.0.0.1:8091           # Seata Server 地址（IP:Port）
+    enable-degrade: false
+    disable-global-transaction: false
+
+
+
+---
+
+# 引入配置指定分组
+spring:
+  config:
+    import:
+      - nacos:common.properties?group=order
+      - nacos:database.properties?group=order
+# 指定环境
+    activate:
+      on-profile: dev
+
+---
+spring:
+  config:
+    import:
+      - nacos:common.properties?group=order
+      - nacos:database.properties?group=order
+      - nacos:common.properties?group=product
+    activate:
+      on-profile: prod
+
+---
+spring:
+  config:
+    import:
+      - nacos:common.properties?group=order
+      - nacos:database.properties?group=order
+    activate:
+      on-profile: test

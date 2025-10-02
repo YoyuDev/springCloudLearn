@@ -1,0 +1,15 @@
+# Seata
+seata:
+  enabled: true
+  application-id: order-service         # 当前应用的唯一标识
+  tx-service-group: default_tx_group    # 事务分组名
+
+  service:
+    vgroup-mapping:
+      default_tx_group: default         # 映射 default_tx_group 到集群 default
+    grouplist:
+      default: 127.0.0.1:8091           # Seata Server 地址（IP:Port）
+    enable-degrade: false
+    disable-global-transaction: false
+
+
